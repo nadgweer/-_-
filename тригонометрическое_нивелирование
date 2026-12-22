@@ -25,18 +25,26 @@ Hp_list = []
 
 for i in range(6):
     MOp = ((K_lp[i] + K_rp[i]) / 2)
-    MOp_list.append(MOp)
+    MOp_list.append(round(MOp, 4))
     vp = (K_lp[i] - K_rp[i]) / 2
-    vp_list.append(vp)
+    vp_list.append(round(vp, 2))
 for k in range(6):
     dp = Dp[k] * ((cos(radians(vp_list[k]))) ** 2)
-    dp_list.append(dp)
+    dp_list.append(round(dp, 2))
 for i in range(6):
     h1p = dp_list[i] * tan(radians(vp_list[i]))
-    h1p_list.append(h1p)
+    h1p_list.append(round(h1p, 2))
 for k in range(6):
     Hp = h1p_list[k] + ip[k] - lp[k]
     Hp_list.append(round(Hp, 2))
+
+print("                ПРЯМОЙ ХОД")
+print("МО (прямой):", MOp_list)
+print("Углы наклона ν (прямой):", vp_list)
+print("Горизонтальные проложения d (прямой):", dp_list)
+print("Превышения h' (прямой):", h1p_list)
+print("Полные превышения h (прямой):", Hp_list)
+
 
 # обратный ход
 K_lo = [deg(1, 14), deg(-2, 3), deg(0, 48), deg(0, -39), deg(3, 53), deg(-1, 28)]
@@ -52,23 +60,32 @@ h1o_list = []
 Ho_list = []
 for i in range(6):
     MOo = (K_lo[i] + K_ro[i]) / 2
-    MOo_list.append(MOo)
+    MOo_list.append(round(MOo, 4))
     vo = (K_lo[i] - K_ro[i]) / 2
-    vo_list.append(vo)
+    vo_list.append(round(vo, 2))
 for k in range(6):
     do = Do[k] * ((cos(radians(vo_list[k]))) ** 2)
-    do_list.append(do)
+    do_list.append(round(do, 2))
 for i in range(6):
     h1o = do_list[i] * tan(radians(vo_list[i]))
-    h1o_list.append(h1o)
+    h1o_list.append(round(h1o, 2))
 for k in range(6):
     Ho = h1o_list[k] + io[k] - lo[k]
     Ho_list.append(round(Ho, 2))
+
+print("\n               ОБРАТНЫЙ ХОД")
+print("МО (обратный):", MOo_list)
+print("Углы наклона ν (обратный):",vo_list)
+print("Горизонтальные проложения d (обратный):", do_list)
+print("Превышения h' (обратный):", h1o_list)
+print("Полные превышения h (обратный):", Ho_list)
+
 
 Hcp_list = []
 for k in range(6):
     Hcp = (Hp_list[k] - Ho_list[k]) / 2
     Hcp_list.append(round(Hcp, 2))
+print("\nСредние превышения (до поправки):", Hcp_list)
 
 Hn = 39.89
 Hk = 40.39
@@ -77,25 +94,26 @@ ZHcp = round(sum(Hcp_list), 2)
 
 # невязка фактическая
 fh = round(ZHcp - (Hk - Hn), 2)
-print("фактическая невязка", fh)
+print(f"\nФактическая невязка +{fh}м")
 
 # невязка допустимая
 n = 7
 fdop = round(Zd / (2500 * (n) ** 0.5), 2)
-print("допустимая невязка", fdop)
+print(f"Допустимая невязка +-{fdop}м" )
 # проверка невязки
 if abs(fh) <= fdop:
-    print("невязка допустима")
+    print("Невязка допустима")
 
 # раскидываем невязку и получаем исправленые превышения
-Hcp_list[-1] = round(Hcp_list[-1] - fh, 2)
+Hcp_list[-1] = round(Hcp_list[-1] - fh/2, 2)
+Hcp_list[-3] = round(Hcp_list[-3] - fh/2, 2)
 
 #  считаем абсолютную высоту
 H = [Hn]
 for i in range(6):
     H.append(round(H[i] + Hcp_list[i], 2))
 # вывод значений
-print("Исправленные превышения:")
+print("\nИсправленные превышения:")
 for k in range(6):
     print(k + 1, Hcp_list[k])
 
